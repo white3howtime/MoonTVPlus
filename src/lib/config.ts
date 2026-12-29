@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, no-console, @typescript-eslint/no-non-null-assertion */
 
 import { getAdminVideoSourceKeys } from '@/lib/admin-video-sources';
+import { resolveAnimeScheduleDataSourceSetting } from '@/lib/anime-schedule-source';
 import { db } from '@/lib/db';
 import { normalizeApiBaseUrl } from '@/lib/url';
 
@@ -330,6 +331,15 @@ async function getInitConfig(
       // 动漫/Bangumi配置
       BangumiDataSource:
         (process.env.NEXT_PUBLIC_BANGUMI_DATA_SOURCE as any) || 'direct',
+      BangumiServerProxyMode: 'direct',
+      BangumiCustomBaseUrl:
+        process.env.BANGUMI_CUSTOM_BASE_URL ||
+        process.env.NEXT_PUBLIC_BANGUMI_CUSTOM_BASE_URL ||
+        '',
+      BangumiCustomImageBaseUrl:
+        process.env.BANGUMI_CUSTOM_IMAGE_BASE_URL ||
+        process.env.NEXT_PUBLIC_BANGUMI_CUSTOM_IMAGE_BASE_URL ||
+        '',
       BangumiApiBaseUrl:
         process.env.BANGUMI_API_BASE_URL ||
         process.env.NEXT_PUBLIC_BANGUMI_API_BASE_URL ||
@@ -339,6 +349,7 @@ async function getInitConfig(
         process.env.NEXT_PUBLIC_BANGUMI_IMAGE_BASE_URL ||
         '',
       BangumiProxy: process.env.BANGUMI_PROXY || '',
+      AnimeScheduleDataSource: resolveAnimeScheduleDataSourceSetting(),
       LiveChartProxy: process.env.LIVECHART_PROXY || '',
       // 本地设置云同步模式（全局）：off=关闭 manual=手动 auto=自动
       LocalSettingsSyncMode: 'off',
@@ -597,6 +608,10 @@ export function configSelfCheck(adminConfig: AdminConfig): AdminConfig {
   if (adminConfig.SiteConfig.DanmakuAutoLoadDefault === undefined) {
     adminConfig.SiteConfig.DanmakuAutoLoadDefault = true;
   }
+  adminConfig.SiteConfig.AnimeScheduleDataSource =
+    resolveAnimeScheduleDataSourceSetting(
+      adminConfig.SiteConfig.AnimeScheduleDataSource
+    );
   if (adminConfig.SiteConfig.LiveChartProxy === undefined) {
     adminConfig.SiteConfig.LiveChartProxy = process.env.LIVECHART_PROXY || '';
   }
@@ -1117,9 +1132,11 @@ export function configSelfCheck(adminConfig: AdminConfig): AdminConfig {
       BaseUrl: '',
       Token: '',
       ProxyEnabled: true,
+      CrossPlatformFallback: false,
     };
-  } else if (adminConfig.MusicConfig.ProxyEnabled === undefined) {
-    adminConfig.MusicConfig.ProxyEnabled = true;
+  } else {
+    adminConfig.MusicConfig.ProxyEnabled ??= true;
+    adminConfig.MusicConfig.CrossPlatformFallback ??= false;
   }
 
   if (!adminConfig.OPDSConfig) {
@@ -1144,6 +1161,10 @@ export function configSelfCheck(adminConfig: AdminConfig): AdminConfig {
     site.TMDBReverseProxy = normalizeApiBaseUrl(site.TMDBReverseProxy);
     site.TMDBImageBaseUrl = normalizeApiBaseUrl(
       site.TMDBImageBaseUrl || DEFAULT_TMDB_IMAGE_BASE_URL
+    );
+    site.BangumiCustomBaseUrl = normalizeApiBaseUrl(site.BangumiCustomBaseUrl);
+    site.BangumiCustomImageBaseUrl = normalizeApiBaseUrl(
+      site.BangumiCustomImageBaseUrl
     );
     site.BangumiApiBaseUrl = normalizeApiBaseUrl(site.BangumiApiBaseUrl);
     site.BangumiImageBaseUrl = normalizeApiBaseUrl(site.BangumiImageBaseUrl);

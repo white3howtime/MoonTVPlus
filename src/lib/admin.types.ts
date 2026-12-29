@@ -1,3 +1,6 @@
+export type AnimeScheduleDataSource = 'anilist' | 'bangumi' | 'yuc';
+export type AnimeScheduleDataSourceSetting = AnimeScheduleDataSource | 'auto';
+
 /** 备用 OpenList 源（可添加无限条，路径用「源名@路径」指定） */
 export interface OpenListExtraSource {
   name: string; // 源名字，唯一、非空、不含 @
@@ -46,9 +49,13 @@ export interface AdminConfig {
       | 'server-proxy'
       | 'custom-baseurl'
       | 'sakura';
+    BangumiCustomBaseUrl?: string;
+    BangumiCustomImageBaseUrl?: string;
+    BangumiServerProxyMode?: 'direct' | 'custom-baseurl' | 'sakura';
     BangumiApiBaseUrl?: string;
     BangumiImageBaseUrl?: string;
     BangumiProxy?: string;
+    AnimeScheduleDataSource?: AnimeScheduleDataSourceSetting;
     LiveChartProxy?: string;
     BannerDataSource?: string; // 轮播图数据源：TMDB、TX 或 Douban
     RecommendationDataSource?: string; // 更多推荐数据源：Douban、TMDB、Mixed
@@ -442,12 +449,7 @@ export interface AdminConfig {
     BaseUrl?: string; // lxserver 地址
     Token?: string; // lxserver x-user-token
     ProxyEnabled?: boolean; // 是否走 stream 代理
-    OpenListCacheEnabled?: boolean;
-    OpenListCacheURL?: string;
-    OpenListCacheUsername?: string;
-    OpenListCachePassword?: string;
-    OpenListCachePath?: string;
-    OpenListCacheProxyEnabled?: boolean;
+    CrossPlatformFallback?: boolean;
   };
   AnimeSubscriptionConfig?: {
     Enabled: boolean; // 是否启用追番功能
